@@ -1,0 +1,146 @@
+{
+  "name": "Weather information",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://wttr.in/Abbottabad?format=j1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -16,
+        -96
+      ],
+      "id": "1ab8e5f9-b243-4845-a45e-39cda3bd77b2",
+      "name": "Fetched weather"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.data }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "systemMessage": "=you are a data extraction and weather reporting assistant.I will give u a raw JSON response from a weather api.\nYour task:\n1:Extract only correct inforamtion\n2:Ignore all unnecessary data \n3:Create a short weather report.\nExtract these fields city,maximum temperatore (maxtempC),minimum temperature (mintempC)-Chance of rain-weather condition description then create a friendly weather report . \nRules : \"Start with Good morning🌞 Hope you are in good health  \"\"keep it under 120 words \" Simple and human like tone -no JSON output- only final message here is the data\n{{ $json.data }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        -96
+      ],
+      "id": "e2b0f92f-c6a0-4405-98ee-b3ae3aa38a39",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "BFmQqvH0gdZesJEQ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "nisarhassan0987@gmail.com",
+        "subject": "Today weather report ",
+        "emailType": "text",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        -96
+      ],
+      "id": "eb1d9eae-323b-4b99-a08e-a06e3985b2e5",
+      "name": "Send a message",
+      "webhookId": "c1066329-03f2-4a76-9641-86127caa498d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "8rc8xbuKEL20FogS",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -224,
+        -96
+      ],
+      "id": "ed0dc103-9481-4c4b-9e84-69df5a79bc97",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Fetched weather": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetched weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "c57206a8-5414-41fe-93c5-86e9b3c99065",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f4133fe8d1ea46a639ab98aff9b509488179606b18f1190164fb84cc4a794a6d"
+  },
+  "nodeGroups": [],
+  "id": "GU3aI2snk7nCb1is",
+  "tags": []
+}
